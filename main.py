@@ -1,12 +1,8 @@
 """
-main.py — Menu principal d'esinos et démos de soutenance
+main.py — Menu principal d'esinos
 
 Utilisation :
     python main.py                 menu interactif
-    python main.py demo sched      démo 1 : Gantt FCFS / SJF / RR
-    python main.py demo mem        démo 2 : FIFO pas à pas, puis comparaison avec LRU
-    python main.py demo fs         démo 3 : fichiers, répertoires, table des inodes
-    python main.py demo all        les trois démos (ajouter --no-pause pour ne pas s'arrêter)
     python main.py report          écrit les résultats dans le dossier results/
 
 Ce fichier ne fait QUE de l'affichage et de la saisie : tous les calculs sont
@@ -318,82 +314,7 @@ def menu_fichiers():
         pause()
 
 
-# =============================================================================
-#  Démos de soutenance
-# =============================================================================
-def demo_ordonnanceur(avec_pauses=True):
-    titre("DÉMO 1 — Ordonnanceur : Gantt FCFS / SJF / RR (q=3)")
-    processus = ordonnanceur.PROCESSUS_PAR_DEFAUT
-    print(ordonnanceur.texte_processus(processus))
-    resultats = [
-        ["FCFS", ordonnanceur.fcfs(processus)],
-        ["SJF", ordonnanceur.sjf(processus)],
-        ["Round Robin (q=3)", ordonnanceur.round_robin(processus, 3)],
-    ]
-    for nom_algo, gantt in resultats:
-        print("\n" + ordonnanceur.texte_resultat(nom_algo, processus, gantt))
-        pause(avec_pauses)
-    print("\n" + ordonnanceur.texte_comparaison(processus, resultats))
 
-
-def demo_memoire(avec_pauses=True):
-    titre("DÉMO 2 — Mémoire : éviction FIFO pas à pas, puis comparaison avec LRU")
-    refs = memoire.REFERENCES_PAR_DEFAUT
-    fifo = remplacement_pas_a_pas(refs, 3, "FIFO", avec_pauses)
-    pause(avec_pauses)
-    lru = memoire.simuler(refs, 3, "LRU")
-    print("\n" + memoire.texte_tableau(refs, 3, "LRU", lru))
-    opt = memoire.simuler(refs, 3, "OPT")
-    print(f"\n=> FIFO : {memoire.nombre_defauts(fifo)} défauts | LRU : {memoire.nombre_defauts(lru)} "
-          f"défauts | OPT (borne optimale) : {memoire.nombre_defauts(opt)} défauts")
-
-def demo_fichiers(avec_pauses=True):
-    titre("DÉMO 3 — Bonus : système de fichiers à inodes")
-    fs = systeme_fichiers.formater(DISQUE)
-    print(fs.infos())
-    print("\n> create hello.txt")
-    fs.creer("hello.txt", b"Bonjour depuis esinos !")
-    print("> create notes.txt")
-    fs.creer("notes.txt", b"Ordonnanceur, memoire, FS.\n" * 3)
-    gros = bytes(range(256)) * 30          # 7680 octets = 15 blocs -> bloc d'indirection
-    print(f"> create gros.bin ({len(gros)} octets -> 15 blocs : 12 directs + indirection)")
-    fs.creer("gros.bin", gros)
-    print("\n> ls")
-    for nom, inode, taille in fs.ls():
-        print(f"   {nom:<12} inode {inode:<3} {taille} o")
-    print("\n> cat hello.txt\n   " + fs.lire("hello.txt").decode())
-    print("\n> table des inodes\n" + fs.table_inodes())
-    print("\n> carte des blocs\n" + fs.carte_blocs())
-    pause(avec_pauses)
-
-    print("\n> rm notes.txt")
-    fs.supprimer("notes.txt")
-    print("\n> table des inodes\n" + fs.table_inodes())
-    print("\n> carte des blocs\n" + fs.carte_blocs())
-    pause(avec_pauses)
-
-    print("\n--- Répertoires ---")
-    print("> mkdir docs")
-    fs.mkdir("docs")
-    print("> mkdir docs/cours")
-    fs.mkdir("docs/cours")
-    print("> create docs/cours/os.txt")
-    fs.creer("docs/cours/os.txt", b"Ordonnancement et memoire")
-    print("> cd docs/cours")
-    fs.cd("docs/cours")
-    print("> pwd\n   " + fs.pwd())
-    print("> create ../todo.txt   (chemin relatif)")
-    fs.creer("../todo.txt", b"Rendre le projet")
-    print("> cat /docs/todo.txt\n   " + fs.lire("/docs/todo.txt").decode())
-    print("> cd /")
-    fs.cd("/")
-    print("\n> tree\n" + fs.arbre())
-    print("\n> table des inodes\n" + fs.table_inodes())
-    print("\n> rmdir docs")
-    try:
-        fs.rmdir("docs")
-    except ErreurFS as erreur:
-        print("   Erreur : " + str(erreur) + "   (rmdir refuse un répertoire non vide)")
 
 # =============================================================================
 #  Résultats pour le rapport (option 5 / commande report)
@@ -444,7 +365,7 @@ BANNIERE = r"""
   / _ \/ __|| | '_ \ / _ \/ __|   Noyau de système d'exploitation simulé
  |  __/\__ \| | | | | (_) \__ \     ordonnanceur · mémoire · fichiers
   \___||___/|_|_| |_|\___/|___/
-                                        BY TEAM "THE 3RD REICH-卐"
+                                        BY TEAM ESINOS
   """
 
 
@@ -455,8 +376,7 @@ def menu_principal():
         print(" 1. Ordonnanceur de processus")
         print(" 2. Gestionnaire mémoire")
         print(" 3. Système de fichiers (bonus)")
-        print(" 4. Démos de soutenance (1,2,3)")
-        print(" 5. Générer les résultats pour le rapport")
+        print(" 4. Générer les résultats pour le rapport")
         print(" 0. Quitter")
         choix = demander("Choix", "0")
         if choix == "1":
@@ -466,11 +386,6 @@ def menu_principal():
         elif choix == "3":
             menu_fichiers()
         elif choix == "4":
-            demo_ordonnanceur()
-            demo_memoire()
-            demo_fichiers()
-
-        elif choix == "5":
             generer_resultats()
         elif choix == "0":
             print("Arrêt du noyau. Au revoir !")
@@ -478,17 +393,8 @@ def menu_principal():
 
 
 def lancer(arguments):
-    """Lit les arguments de la ligne de commande (python main.py demo fs ...)."""
-    avec_pauses = "--no-pause" not in arguments
-    if len(arguments) >= 2 and arguments[0] == "demo":
-        quoi = arguments[1]
-        if quoi == "sched" or quoi == "all":
-            demo_ordonnanceur(avec_pauses)
-        if quoi == "mem" or quoi == "all":
-            demo_memoire(avec_pauses)
-        if quoi == "fs" or quoi == "all":
-            demo_fichiers(avec_pauses)
-    elif len(arguments) >= 1 and arguments[0] == "report":
+    """Lit les arguments de la ligne de commande (python main.py report)."""
+    if len(arguments) >= 1 and arguments[0] == "report":
         generer_resultats()
     else:
         menu_principal()

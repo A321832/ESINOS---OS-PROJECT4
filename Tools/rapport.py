@@ -110,6 +110,54 @@ def capture(fn, *a, **k) -> str:
     return buf.getvalue()
 
 
+def scenario_fichiers():
+    """Scénario du système de fichiers affiché dans la section 4.4 du rapport."""
+    sf = cli.systeme_fichiers
+    fs = sf.formater(cli.DISQUE)
+    print(fs.infos())
+    print("\n> create hello.txt")
+    fs.creer("hello.txt", b"Bonjour depuis esinos !")
+    print("> create notes.txt")
+    fs.creer("notes.txt", b"Ordonnanceur, memoire, FS.\n" * 3)
+    gros = bytes(range(256)) * 30          # 7680 octets = 15 blocs -> bloc d'indirection
+    print(f"> create gros.bin ({len(gros)} octets -> 15 blocs : 12 directs + indirection)")
+    fs.creer("gros.bin", gros)
+    print("\n> ls")
+    for nom, inode, taille in fs.ls():
+        print(f"   {nom:<12} inode {inode:<3} {taille} o")
+    print("\n> cat hello.txt\n   " + fs.lire("hello.txt").decode())
+    print("\n> table des inodes\n" + fs.table_inodes())
+    print("\n> carte des blocs\n" + fs.carte_blocs())
+
+    print("\n> rm notes.txt")
+    fs.supprimer("notes.txt")
+    print("\n> table des inodes\n" + fs.table_inodes())
+    print("\n> carte des blocs\n" + fs.carte_blocs())
+
+    print("\n--- Répertoires ---")
+    print("> mkdir docs")
+    fs.mkdir("docs")
+    print("> mkdir docs/cours")
+    fs.mkdir("docs/cours")
+    print("> create docs/cours/os.txt")
+    fs.creer("docs/cours/os.txt", b"Ordonnancement et memoire")
+    print("> cd docs/cours")
+    fs.cd("docs/cours")
+    print("> pwd\n   " + fs.pwd())
+    print("> create ../todo.txt   (chemin relatif)")
+    fs.creer("../todo.txt", b"Rendre le projet")
+    print("> cat /docs/todo.txt\n   " + fs.lire("/docs/todo.txt").decode())
+    print("> cd /")
+    fs.cd("/")
+    print("\n> tree\n" + fs.arbre())
+    print("\n> table des inodes\n" + fs.table_inodes())
+    print("\n> rmdir docs")
+    try:
+        fs.rmdir("docs")
+    except sf.ErreurFS as erreur:
+        print("   Erreur : " + str(erreur) + "   (rmdir refuse un répertoire non vide)")
+
+
 # ------------------------------------------------------- calculs et figures
 procs = ordo.PROCESSUS_PAR_DEFAUT
 results = ordo.tous_les_algorithmes(procs, 3)          # [[nom, gantt], ...]
@@ -133,7 +181,7 @@ fifo_steps = "\n".join(mem.texte_etape(i + 1, e, "FIFO") for i, e in enumerate(e
 trad = mem.traduire_adresses(mem.ADRESSES_PAR_DEFAUT)
 h_tlb = mem.taux_tlb(trad)
 p_def = mem.taux_defauts(trad)
-fs_demo = capture(cli.demo_fichiers, False).split("\n", 4)[4]
+fs_demo = capture(scenario_fichiers)
 
 # ----------------------------------------------------------------- document
 story = []
@@ -164,10 +212,10 @@ story += [Paragraph("1. Introduction et objectifs", h1),
               "FIFO / LRU / Optimal, TLB et calcul de l'EAT.",
               "<b>Bonus</b> : système de fichiers à inodes (pointeurs directs + indirection simple) stocké "
               "dans un fichier-disque de 128 Kio.",
-              "<b>Menu intégré</b> et modes de démonstration non interactifs pour la soutenance."]),
+              "<b>Menu intégré</b> pour tester chaque module de façon interactive."]),
           Paragraph("1.1 Architecture du code", h2),
           C("esinos/\n"
-            "├── main.py                  menu intégré + démos (python main.py demo sched|mem|fs|all)\n"
+            "├── main.py                  menu intégré + génération des résultats (python main.py report)\n"
             "├── Dependencies/\n"
             "│   ├── ordonnanceur.py      FCFS, SJF, RR, Priority ; Gantt texte ; calcul des temps\n"
             "│   ├── memoire.py           GestionnaireCadres (FIFO/LRU/OPT), simuler(), traduction + TLB, eat()\n"
