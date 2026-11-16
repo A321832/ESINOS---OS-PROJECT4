@@ -6,10 +6,8 @@ figures sont recalculés à chaque exécution, le rapport reste donc cohérent).
 
 Modifiez AUTEURS / ETABLISSEMENT ci-dessous avant de générer la version finale.
 """
-import io
 import os
 import sys
-import contextlib
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
@@ -31,7 +29,6 @@ from reportlab.platypus import (Image, PageBreak, Paragraph, Preformatted, Simpl
 import ordonnanceur as ordo
 import memoire as mem
 import graphiques
-import main as cli
 
 # ------------------------------------------------------------------ à adapter
 AUTEURS = "Prénom NOM"
@@ -103,61 +100,6 @@ def img(path, width_cm):
     return Image(path, width=width_cm * cm, height=width_cm * cm * h / w)
 
 
-def capture(fn, *a, **k) -> str:
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        fn(*a, **k)
-    return buf.getvalue()
-
-
-def scenario_fichiers():
-    """Scénario du système de fichiers affiché dans la section 4.4 du rapport."""
-    sf = cli.systeme_fichiers
-    fs = sf.formater(cli.DISQUE)
-    print(fs.infos())
-    print("\n> create hello.txt")
-    fs.creer("hello.txt", b"Bonjour depuis esinos !")
-    print("> create notes.txt")
-    fs.creer("notes.txt", b"Ordonnanceur, memoire, FS.\n" * 3)
-    gros = bytes(range(256)) * 30          # 7680 octets = 15 blocs -> bloc d'indirection
-    print(f"> create gros.bin ({len(gros)} octets -> 15 blocs : 12 directs + indirection)")
-    fs.creer("gros.bin", gros)
-    print("\n> ls")
-    for nom, inode, taille in fs.ls():
-        print(f"   {nom:<12} inode {inode:<3} {taille} o")
-    print("\n> cat hello.txt\n   " + fs.lire("hello.txt").decode())
-    print("\n> table des inodes\n" + fs.table_inodes())
-    print("\n> carte des blocs\n" + fs.carte_blocs())
-
-    print("\n> rm notes.txt")
-    fs.supprimer("notes.txt")
-    print("\n> table des inodes\n" + fs.table_inodes())
-    print("\n> carte des blocs\n" + fs.carte_blocs())
-
-    print("\n--- Répertoires ---")
-    print("> mkdir docs")
-    fs.mkdir("docs")
-    print("> mkdir docs/cours")
-    fs.mkdir("docs/cours")
-    print("> create docs/cours/os.txt")
-    fs.creer("docs/cours/os.txt", b"Ordonnancement et memoire")
-    print("> cd docs/cours")
-    fs.cd("docs/cours")
-    print("> pwd\n   " + fs.pwd())
-    print("> create ../todo.txt   (chemin relatif)")
-    fs.creer("../todo.txt", b"Rendre le projet")
-    print("> cat /docs/todo.txt\n   " + fs.lire("/docs/todo.txt").decode())
-    print("> cd /")
-    fs.cd("/")
-    print("\n> tree\n" + fs.arbre())
-    print("\n> table des inodes\n" + fs.table_inodes())
-    print("\n> rmdir docs")
-    try:
-        fs.rmdir("docs")
-    except sf.ErreurFS as erreur:
-        print("   Erreur : " + str(erreur) + "   (rmdir refuse un répertoire non vide)")
-
-
 # ------------------------------------------------------- calculs et figures
 procs = ordo.PROCESSUS_PAR_DEFAUT
 results = ordo.tous_les_algorithmes(procs, 3)          # [[nom, gantt], ...]
@@ -181,7 +123,6 @@ fifo_steps = "\n".join(mem.texte_etape(i + 1, e, "FIFO") for i, e in enumerate(e
 trad = mem.traduire_adresses(mem.ADRESSES_PAR_DEFAUT)
 h_tlb = mem.taux_tlb(trad)
 p_def = mem.taux_defauts(trad)
-fs_demo = capture(scenario_fichiers)
 
 # ----------------------------------------------------------------- document
 story = []
@@ -189,7 +130,7 @@ story += [Spacer(1, 4 * cm),
           Paragraph("Projet 4 — <font name='DVM'>esinos</font>", ParagraphStyle("t", parent=h1, fontSize=26, leading=32, alignment=TA_CENTER)),
           Paragraph("Noyau de système d'exploitation simulé", ParagraphStyle("st", parent=h2, fontSize=16, alignment=TA_CENTER)),
           Spacer(1, 1 * cm),
-          Paragraph("Ordonnanceur de processus · Gestionnaire mémoire · Mini système de fichiers (bonus)",
+          Paragraph("Ordonnanceur de processus · Gestionnaire mémoire",
                     ParagraphStyle("s", parent=body, alignment=TA_CENTER)),
           Spacer(1, 4 * cm),
           Paragraph(f"<b>Réalisé par :</b> {AUTEURS}", ParagraphStyle("a", parent=body, alignment=TA_CENTER)),
@@ -200,30 +141,26 @@ story += [Spacer(1, 4 * cm),
 
 # 1. Introduction
 story += [Paragraph("1. Introduction et objectifs", h1),
-          P("Un système d'exploitation remplit trois fonctions centrales : partager le processeur entre "
-            "les processus (<b>ordonnancement</b>), donner à chaque processus l'illusion d'un espace mémoire "
-            "privé et contigu (<b>mémoire virtuelle</b>) et organiser les données persistantes sur disque "
-            "(<b>système de fichiers</b>). Le projet <font name='DVM'>esinos</font> simule ces trois "
+          P("Un système d'exploitation doit notamment partager le processeur entre les processus "
+            "(<b>ordonnancement</b>) et donner à chaque processus l'illusion d'un espace mémoire privé et "
+            "contigu (<b>mémoire virtuelle</b>). Le projet <font name='DVM'>esinos</font> simule ces deux "
             "fonctions en espace utilisateur : aucun privilège n'est nécessaire, et chaque mécanisme est "
-            "rendu observable (diagrammes de Gantt, trace pas à pas des cadres, table des inodes)."),
-          P("Les quatre jalons du sujet sont couverts :"),
+            "rendu observable (diagrammes de Gantt, trace pas à pas des cadres, traduction d'adresses avec TLB)."),
+          P("Les jalons obligatoires du sujet sont couverts :"),
           *B(["<b>Ordonnanceur</b> : FCFS, SJF, Round Robin, Priority, diagrammes de Gantt ASCII et PNG, temps d'attente / de séjour / de réponse moyens.",
               "<b>Gestionnaire mémoire</b> : pagination, traduction adresse logique → physique, remplacement "
               "FIFO / LRU / Optimal, TLB et calcul de l'EAT.",
-              "<b>Bonus</b> : système de fichiers à inodes (pointeurs directs + indirection simple) stocké "
-              "dans un fichier-disque de 128 Kio.",
               "<b>Menu intégré</b> pour tester chaque module de façon interactive."]),
           Paragraph("1.1 Architecture du code", h2),
           C("esinos/\n"
             "├── main.py                  menu intégré + génération des résultats (python main.py report)\n"
             "├── Dependencies/\n"
             "│   ├── ordonnanceur.py      FCFS, SJF, RR, Priority ; Gantt texte ; calcul des temps\n"
-            "│   ├── memoire.py           GestionnaireCadres (FIFO/LRU/OPT), simuler(), traduction + TLB, eat()\n"
-            "│   └── systeme_fichiers.py  disque en blocs, bitmaps, inodes, répertoires, chemins\n"
+            "│   └── memoire.py           GestionnaireCadres (FIFO/LRU/OPT), simuler(), traduction + TLB, eat()\n"
             "├── Tools/\n"
             "│   ├── graphiques.py        images PNG (seul fichier qui utilise matplotlib)\n"
             "│   └── rapport.py           génération de ce rapport à partir des résultats réels\n"
-            "└── tests/test_esinos.py     16 tests (valeurs de référence du cours)"),
+            "└── tests/test_esinos.py     11 tests (valeurs de référence du cours)"),
           P("Le code a été écrit pour être lu par des débutants : uniquement des fonctions, des boucles, "
             "des listes et des dictionnaires (un processus est un dictionnaire, un diagramme de Gantt une "
             "liste de segments <font name='DVM'>[nom, début, fin]</font>), des noms en français et des "
@@ -355,60 +292,9 @@ story += [Paragraph("3. Gestionnaire mémoire", h1),
             "et de la localité des programmes."),
           PageBreak()]
 
-# 4. FS
-story += [Paragraph("4. Bonus : mini système de fichiers à inodes", h1),
-          Paragraph("4.1 Organisation du disque", h2),
-          P("Le disque est un fichier ordinaire <font name='DVM'>disk.img</font> de 256 blocs de 512 octets. "
-            "Toutes les opérations passent par <font name='DVM'>lire_bloc</font> / "
-            "<font name='DVM'>ecrire_bloc</font>, comme un pilote de périphérique bloc ; les structures sont "
-            "sérialisées avec <font name='DVM'>struct</font>, ce qui rend le disque persistant entre deux "
-            "exécutions."),
-          table([["Blocs", "Contenu"],
-                 ["0", "Superbloc : signature « ESF2 » qui permet de reconnaître un disque esinos"],
-                 ["1", "Bitmap des blocs libres + bitmap des inodes libres"],
-                 ["2 – 9", "Table des inodes : 64 inodes × 64 octets"],
-                 ["10 – 255", "Blocs de données (allocation first-fit)"]],
-                [2.5 * cm, 13 * cm]),
-          Spacer(1, 6),
-          P("Un <b>inode</b> (64 octets = 16 entiers de 4 octets) décrit un fichier : type, taille, "
-            "<b>12 pointeurs directs</b> et <b>1 pointeur d'indirection simple</b> (bloc contenant 128 "
-            "numéros de blocs de 4 octets). Taille maximale : (12 + 128) × 512 = 71 680 octets. Le nom n'est pas "
-            "dans l'inode : il est dans le <b>répertoire</b> qui contient le fichier."),
-          Paragraph("4.2 Répertoires et chemins", h2),
-          P("Un répertoire est lui aussi un inode (type <i>dir</i>), dont les blocs de données contiennent "
-            "des entrées de 32 octets : nom sur 28 octets + numéro d'inode. Comme sous Unix, chaque "
-            "répertoire contient deux entrées spéciales : <font name='DVM'>.</font> (lui-même) et "
-            "<font name='DVM'>..</font> (son parent ; pour la racine, l'inode 0 lui-même). Un répertoire "
-            "peut contenir d'autres répertoires : on obtient une <b>arborescence</b>."),
-          P("La <b>résolution d'un chemin</b> (fonction <font name='DVM'>trouver()</font>, équivalent de <font name='DVM'>namei()</font> sous Unix) part "
-            "de la racine pour un chemin absolu (<font name='DVM'>/docs/cours/os.txt</font>) ou du "
-            "<b>répertoire courant</b> pour un chemin relatif (<font name='DVM'>../todo.txt</font>), puis "
-            "cherche chaque composant dans le répertoire précédent. <font name='DVM'>pwd</font> fait le "
-            "chemin inverse : il remonte les entrées <font name='DVM'>..</font> jusqu'à la racine."),
-          Paragraph("4.3 Opérations", h2),
-          *B(["<b>create</b> : résout le répertoire parent, alloue un inode libre (bitmap), ajoute l'entrée "
-              "dans le parent, écrit les données.",
-              "<b>mkdir</b> : alloue un inode de type répertoire et y écrit les entrées « . » et « .. » ; "
-              "<b>cd</b> change le répertoire courant ; <b>rmdir</b> refuse un répertoire non vide, la "
-              "racine et le répertoire courant ; <b>tree</b> parcourt l'arborescence récursivement.",
-              "<b>write / read</b> : découpe les données en blocs, alloue les blocs (directs puis indirects), "
-              "met à jour la taille ; la lecture parcourt la liste des blocs et tronque à la taille.",
-              "<b>delete</b> : libère les blocs de données, le bloc d'indirection et l'inode, puis retire "
-              "l'entrée du répertoire. Les blocs libérés sont réutilisés par les créations suivantes.",
-              "Gestion d'erreurs : nom en double, fichier introuvable, disque plein, table d'inodes pleine "
-              "(état cohérent conservé)."]),
-          Paragraph("4.4 Démonstration", h2),
-          C(fs_demo.strip()),
-          P("Le fichier <font name='DVM'>gros.bin</font> (15 blocs) utilise ses 12 pointeurs directs puis "
-            "le bloc d'indirection. Après suppression de <font name='DVM'>notes.txt</font>, l'inode 2 et "
-            "le bloc 12 apparaissent libres (« . ») : ils sont ensuite réalloués au répertoire "
-            "<font name='DVM'>docs</font> créé juste après. Le fichier <font name='DVM'>todo.txt</font> est créé "
-            "avec un chemin relatif depuis <font name='DVM'>/docs/cours</font>."),
-          Spacer(1, 8)]
-
 # 5. Tests + conclusion
-story += [Paragraph("5. Validation", h1),
-          P("Le fichier <font name='DVM'>tests/test_esinos.py</font> (16 tests, "
+story += [Paragraph("4. Validation", h1),
+          P("Le fichier <font name='DVM'>tests/test_esinos.py</font> (11 tests, "
             "<font name='DVM'>python tests/test_esinos.py</font>) vérifie les résultats sur les "
             "exemples classiques du cours :"),
           table([["Test", "Attendu", "Obtenu"],
@@ -418,27 +304,22 @@ story += [Paragraph("5. Validation", h1),
                  ["Priority 10/1/2/1/5", "attente moy. 8,2", "8,2 ✓"],
                  ["FIFO / LRU / OPT, 3 cadres", "15 / 12 / 9 défauts", "15 / 12 / 9 ✓"],
                  ["Belady FIFO 3 vs 4 cadres", "9 puis 10 défauts", "9 / 10 ✓"],
-                 ["EAT h=0,8 et h=0,98", "140 ns / 122 ns", "140 / 122 ✓"],
-                 ["FS : création, lecture, suppression, indirection, persistance, disque plein", "—", "✓"],
-                 ["FS : mkdir, cd, pwd, chemins relatifs, règles de rmdir", "—", "✓"]],
+                 ["EAT h=0,8 et h=0,98", "140 ns / 122 ns", "140 / 122 ✓"]],
                 [8 * cm, 4 * cm, 3.5 * cm]),
           P("Des invariants sont aussi testés pour tous les algorithmes : le CPU est occupé exactement "
             "Σ burst unités de temps et aucun temps d'attente n'est négatif ; OPT n'est jamais battu par "
             "FIFO ou LRU."),
-          Paragraph("6. Limites et améliorations possibles", h1),
+          Paragraph("5. Limites et améliorations possibles", h1),
           *B(["Ordonnanceur : pas de coût de changement de contexte ni de rafales d'E/S ; ajouter le "
               "vieillissement et les files multiniveaux (MLFQ).",
               "Mémoire : une seule table des pages (un processus) ; ajouter l'algorithme de l'horloge "
-              "(seconde chance), plusieurs processus et le modèle de l'ensemble de travail.",
-              "Fichiers : ajouter les liens (durs et symboliques), le renommage / déplacement, les droits "
-              "d'accès (rwx), la double indirection et une journalisation pour la cohérence après une panne."]),
-          Paragraph("7. Conclusion", h1),
+              "(seconde chance), plusieurs processus et le modèle de l'ensemble de travail."]),
+          Paragraph("6. Conclusion", h1),
           P("<font name='DVM'>esinos</font> rend concrets les mécanismes fondamentaux d'un noyau. Les "
             "expériences confirment la théorie : SJF minimise l'attente quand RR optimise la réactivité ; "
             "LRU approche l'algorithme optimal grâce à la localité, tandis que FIFO peut se dégrader en ajoutant "
             "de la mémoire (Belady) ; la TLB rend la pagination presque gratuite, alors qu'un défaut de page est "
-            "extrêmement coûteux. Le système de fichiers montre comment des inodes, des bitmaps et des "
-            "pointeurs de blocs suffisent à stocker durablement des fichiers sur un simple tableau de blocs."),
+            "extrêmement coûteux."),
           ]
 
 
@@ -453,6 +334,4 @@ doc = SimpleDocTemplate(os.path.join(ROOT, "report.pdf"), pagesize=A4, leftMargi
                         topMargin=1.8 * cm, bottomMargin=1.8 * cm, title="esinos — rapport",
                         author=AUTEURS)
 doc.build(story, onFirstPage=footer, onLaterPages=footer)
-if os.path.exists(cli.DISQUE):
-    os.remove(cli.DISQUE)
 print("report.pdf généré.")

@@ -1,8 +1,7 @@
 # esinos — Noyau de système d'exploitation simulé (version simple)
 
 Simulation d'un système d'exploitation en Python :
-**ordonnanceur de processus**, **gestionnaire mémoire** (pagination, TLB, remplacement de pages)
-et, en bonus, un **mini système de fichiers à inodes** avec répertoires, stocké dans un fichier-disque.
+**ordonnanceur de processus** et **gestionnaire mémoire** (pagination, TLB, remplacement de pages).
 
 Le code est écrit pour être compris par des débutants : seulement des fonctions, des boucles,
 des listes et des dictionnaires, des noms en français et des commentaires partout.
@@ -20,7 +19,7 @@ Ouvrir un terminal dans le dossier du projet (celui qui contient `main.py`) :
 ```bash
 python main.py                  # menu interactif
 python main.py report           # résultats texte + images dans results/
-python tests/test_esinos.py     # 16 tests
+python tests/test_esinos.py     # 11 tests
 python Tools/rapport.py         # régénère report.pdf (mettre votre nom dans le fichier avant)
 ```
 
@@ -31,9 +30,8 @@ python Tools/rapport.py         # régénère report.pdf (mettre votre nom dans 
 | `main.py` | Menu, saisie et génération des résultats. Aucun calcul : il appelle les modules ci-dessous. |
 | `Dependencies/ordonnanceur.py` | FCFS, SJF, Round Robin, Priority ; Gantt en texte ; temps de fin, séjour, attente, réponse.
 | `Dependencies/memoire.py` | FIFO, LRU, Optimal pas à pas ; tableau du cours ; anomalie de Belady ; traduction adresse logique → physique avec table des pages et TLB ; EAT |
-| `Dependencies/systeme_fichiers.py` | Disque `disk.img` de 256 blocs × 512 o : superbloc, bitmaps, 64 inodes (12 pointeurs directs + 1 indirect), répertoires avec `.` et `..`, chemins absolus et relatifs ; créer, lire, écrire, supprimer, `mkdir`, `rmdir`, `cd`, `pwd`, `tree`, `ls`, `stat` |
 | `Tools/graphiques.py` | Images PNG (Gantt, Belady, EAT). Seul fichier qui utilise matplotlib. |
-| `tests/test_esinos.py` | 16 tests sur les exemples du cours |
+| `tests/test_esinos.py` | 11 tests sur les exemples du cours |
 | `Tools/rapport.py` | Génère `report.pdf` à partir des vrais résultats du programme |
 
 ## Conventions

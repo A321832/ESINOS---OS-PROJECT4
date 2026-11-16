@@ -8,7 +8,6 @@ si un résultat est faux, le test l'indique.
 
 import os
 import sys
-import tempfile
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -16,8 +15,6 @@ sys.path.insert(0, os.path.join(ROOT, "Dependencies"))
 
 import ordonnanceur as o
 import memoire as m
-import systeme_fichiers as sf
-from systeme_fichiers import ErreurFS
 
 
 def P(nom, arrivee, duree, priorite=0):
@@ -97,78 +94,6 @@ class TestMemoire(unittest.TestCase):
     def test_eat(self):
         self.assertAlmostEqual(m.eat(0.8), 140)
         self.assertAlmostEqual(m.eat(0.98), 122)
-
-
-class TestSystemeFichiers(unittest.TestCase):
-
-    def setUp(self):
-        # Un disque neuf pour chaque test, dans un dossier temporaire
-        self.chemin = os.path.join(tempfile.mkdtemp(), "disk.img")
-        self.fs = sf.formater(self.chemin)
-
-    def test_creer_lire_supprimer(self):
-        libres = self.fs.blocs_libres()
-        self.fs.creer("a.txt", b"hello")
-        self.assertEqual(self.fs.lire("a.txt"), b"hello")
-        self.fs.supprimer("a.txt")
-        self.assertEqual(self.fs.ls(), [])
-        self.assertEqual(self.fs.blocs_libres(), libres)    # tous les blocs sont rendus
-        with self.assertRaises(ErreurFS):
-            self.fs.lire("a.txt")
-
-    def test_indirection_et_persistance(self):
-        donnees = os.urandom(512 * 20)                      # 20 blocs -> bloc d'indirection
-        self.fs.creer("gros", donnees)
-        self.assertNotEqual(self.fs.stat("gros")["indirect"], 0)
-        relu = sf.SystemeFichiers(self.chemin).lire("gros") # on rouvre le disque
-        self.assertEqual(relu, donnees)
-
-    def test_ajout_et_erreurs(self):
-        self.fs.creer("f", b"ab")
-        self.fs.ecrire("f", b"cd", ajouter=True)
-        self.assertEqual(self.fs.lire("f"), b"abcd")
-        with self.assertRaises(ErreurFS):
-            self.fs.creer("f")                              # existe déjà
-        with self.assertRaises(ErreurFS):
-            self.fs.creer("x", os.urandom(512 * 141))       # trop gros
-        self.fs.creer("y", os.urandom(512 * 130))
-        with self.assertRaises(ErreurFS):
-            self.fs.creer("z", os.urandom(512 * 130))       # disque plein
-        self.assertEqual(sorted(n for n, i, t in self.fs.ls()), ["f", "y"])
-
-    def test_repertoires(self):
-        fs = self.fs
-        fs.mkdir("docs")
-        fs.mkdir("/docs/cours")
-        fs.creer("/docs/cours/os.txt", b"os")
-        fs.cd("docs/cours")
-        self.assertEqual(fs.pwd(), "/docs/cours")
-        fs.creer("../todo.txt", b"todo")                    # chemin relatif avec ..
-        self.assertEqual(fs.lire("/docs/todo.txt"), b"todo")
-        self.assertEqual(fs.lire("os.txt"), b"os")
-        self.assertEqual(sorted(n for n, i, t in fs.ls("/docs")), ["cours/", "todo.txt"])
-        fs.cd("/")
-        self.assertEqual(fs.pwd(), "/")
-
-    def test_regles_rmdir(self):
-        fs = self.fs
-        libres = fs.blocs_libres()
-        fs.mkdir("a")
-        fs.creer("a/f", b"x")
-        with self.assertRaises(ErreurFS):
-            fs.rmdir("a")              # pas vide
-        with self.assertRaises(ErreurFS):
-            fs.supprimer("a")          # rm sur un répertoire
-        with self.assertRaises(ErreurFS):
-            fs.rmdir("/")              # la racine
-        fs.cd("a")
-        fs.supprimer("f")
-        with self.assertRaises(ErreurFS):
-            fs.rmdir("/a")             # répertoire courant
-        fs.cd("..")
-        fs.rmdir("a")
-        self.assertEqual(fs.ls("/"), [])
-        self.assertEqual(fs.blocs_libres(), libres)
 
 
 if __name__ == "__main__":

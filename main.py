@@ -6,7 +6,7 @@ Utilisation :
     python main.py report          écrit les résultats dans le dossier results/
 
 Ce fichier ne fait QUE de l'affichage et de la saisie : tous les calculs sont
-dans ordonnanceur.py, memoire.py et systeme_fichiers.py.
+dans ordonnanceur.py et memoire.py.
 """
 
 import os
@@ -16,10 +16,7 @@ sys.path.insert(0, os.path.join(ROOT, "Dependencies"))
 sys.path.insert(0, os.path.join(ROOT, "Tools"))
 import ordonnanceur
 import memoire
-import systeme_fichiers
-from systeme_fichiers import ErreurFS
 
-DISQUE = "disk.img"
 DOSSIER_RESULTATS = "results"
 MESSAGE_MATPLOTLIB = ("Images PNG non générées : la bibliothèque matplotlib n'est pas installée.\n"
                       "Installez-la avec :  python -m pip install matplotlib")
@@ -231,93 +228,7 @@ def menu_memoire():
 
 
 # =============================================================================
-#  3. Système de fichiers (bonus)
-# =============================================================================
-def ouvrir_disque():
-    """Ouvre disk.img, ou le (re)formate s'il n'existe pas ou n'est pas lisible."""
-    if os.path.exists(DISQUE):
-        try:
-            return systeme_fichiers.SystemeFichiers(DISQUE)
-        except ErreurFS as erreur:
-            print("Erreur : " + str(erreur) + " -> nouveau formatage.")
-    else:
-        print("Aucun disque trouvé : formatage de '" + DISQUE + "'...")
-    return systeme_fichiers.formater(DISQUE)
-
-
-def menu_fichiers():
-    fs = ouvrir_disque()       # ouvert une seule fois : le répertoire courant est conservé
-    while True:
-        titre("SYSTÈME DE FICHIERS (bonus)   —   répertoire courant : " + fs.pwd())
-        print(fs.infos())
-        print("\n Fichiers   : 1. ls   2. créer   3. lire (cat)   4. écrire / ajouter   5. supprimer (rm)")
-        print(" Répertoires: 6. mkdir   7. cd   8. rmdir   9. arborescence (tree)")
-        print(" Disque     : 10. table des inodes   11. carte des blocs   12. stat   13. formater")
-        print(" 0. Retour        (chemins absolus /docs/a.txt ou relatifs a.txt, ../b)")
-        choix = demander("Choix", "0")
-
-        try:
-            if choix == "0":
-                return
-            if choix == "1":
-                liste = fs.ls(demander("Répertoire", "."))
-                print(f"\n{'Nom':<24}{'Inode':>6}{'Taille':>8}")
-                for nom, inode, taille in liste:
-                    print(f"{nom:<24}{inode:>6}{taille:>8}")
-                print(f"({len(liste)} entrée(s) ; les répertoires finissent par '/')")
-            elif choix == "2":
-                chemin = demander("Chemin du fichier")
-                contenu = demander("Contenu (optionnel)")
-                numero = fs.creer(chemin, contenu.encode())
-                print(f"Fichier '{chemin}' créé (inode {numero}).")
-            elif choix == "3":
-                print("\n" + fs.lire(demander("Chemin du fichier")).decode("utf-8", errors="replace"))
-            elif choix == "4":
-                chemin = demander("Chemin du fichier")
-                mode = demander("(r)emplacer ou (a)jouter", "r")
-                contenu = demander("Contenu")
-                fs.ecrire(chemin, contenu.encode(), ajouter=(mode == "a"))
-                print("Écriture effectuée.")
-            elif choix == "5":
-                chemin = demander("Fichier à supprimer")
-                fs.supprimer(chemin)
-                print(f"'{chemin}' supprimé : inode et blocs libérés.")
-            elif choix == "6":
-                chemin = demander("Chemin du nouveau répertoire")
-                numero = fs.mkdir(chemin)
-                print(f"Répertoire '{chemin}' créé (inode {numero}, avec les entrées '.' et '..').")
-            elif choix == "7":
-                fs.cd(demander("Aller dans (/, .., chemin)", "/"))
-                print("Répertoire courant : " + fs.pwd())
-            elif choix == "8":
-                chemin = demander("Répertoire à supprimer (doit être vide)")
-                fs.rmdir(chemin)
-                print(f"Répertoire '{chemin}' supprimé.")
-            elif choix == "9":
-                print("\n" + fs.arbre(demander("À partir de", "/")))
-            elif choix == "10":
-                print("\n" + fs.table_inodes())
-            elif choix == "11":
-                print("\n" + fs.carte_blocs())
-            elif choix == "12":
-                inode = fs.stat(demander("Chemin"))
-                sorte = "répertoire" if inode["type"] == systeme_fichiers.REPERTOIRE else "fichier"
-                directs = [b for b in inode["directs"] if b != 0]
-                print(f"{sorte} : inode={inode['numero']} taille={inode['taille']} o "
-                      f"directs={directs} indirect={inode['indirect'] or '-'}")
-            elif choix == "13":
-                if demander("Effacer tout le disque ? (oui/non)", "non") == "oui":
-                    fs = systeme_fichiers.formater(DISQUE)
-                    print("Disque formaté.")
-        except ErreurFS as erreur:
-            print("Erreur : " + str(erreur))
-        pause()
-
-
-
-
-# =============================================================================
-#  Résultats pour le rapport (option 5 / commande report)
+#  Résultats pour le rapport (option 3 / commande report)
 # =============================================================================
 def generer_resultats():
     os.makedirs(DOSSIER_RESULTATS, exist_ok=True)
@@ -363,7 +274,7 @@ def generer_resultats():
 BANNIERE = r"""
    ___  ___ (_)_ __   ___  ___
   / _ \/ __|| | '_ \ / _ \/ __|   Noyau de système d'exploitation simulé
- |  __/\__ \| | | | | (_) \__ \     ordonnanceur · mémoire · fichiers
+ |  __/\__ \| | | | | (_) \__ \     ordonnanceur · mémoire
   \___||___/|_|_| |_|\___/|___/
                                         BY TEAM ESINOS
   """
@@ -375,8 +286,7 @@ def menu_principal():
         titre("MENU PRINCIPAL")
         print(" 1. Ordonnanceur de processus")
         print(" 2. Gestionnaire mémoire")
-        print(" 3. Système de fichiers (bonus)")
-        print(" 4. Générer les résultats pour le rapport")
+        print(" 3. Générer les résultats pour le rapport")
         print(" 0. Quitter")
         choix = demander("Choix", "0")
         if choix == "1":
@@ -384,8 +294,6 @@ def menu_principal():
         elif choix == "2":
             menu_memoire()
         elif choix == "3":
-            menu_fichiers()
-        elif choix == "4":
             generer_resultats()
         elif choix == "0":
             print("Arrêt du noyau. Au revoir !")
