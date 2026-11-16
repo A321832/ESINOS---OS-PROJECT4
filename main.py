@@ -276,7 +276,7 @@ BANNIERE = r"""
   / _ \/ __|| | '_ \ / _ \/ __|   Noyau de système d'exploitation simulé
  |  __/\__ \| | | | | (_) \__ \     ordonnanceur · mémoire
   \___||___/|_|_| |_|\___/|___/
-                                        BY TEAM ESINOS
+                                        BY TEAM "T-riple A"
   """
 
 
