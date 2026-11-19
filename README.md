@@ -28,7 +28,7 @@ python Tools/rapport.py         # régénère report.pdf (mettre votre nom dans 
 | Fichier | Rôle |
 |---|---|
 | `main.py` | Menu, saisie et génération des résultats. Aucun calcul : il appelle les modules ci-dessous. |
-| `Dependencies/ordonnanceur.py` | FCFS, SJF, Round Robin, Priority ; Gantt en texte ; temps de fin, séjour, attente, réponse.
+| `Dependencies/ordonnanceur.py` | FCFS, SJF, Round Robin, Priority ; Gantt en texte ; temps de fin, séjour, attente, réponse. |
 | `Dependencies/memoire.py` | FIFO, LRU, Optimal pas à pas ; tableau du cours ; anomalie de Belady ; traduction adresse logique → physique avec table des pages et TLB ; EAT |
 | `Tools/graphiques.py` | Images PNG (Gantt, Belady, EAT). Seul fichier qui utilise matplotlib. |
 | `tests/test_esinos.py` | 11 tests sur les exemples du cours |
@@ -44,12 +44,14 @@ python Tools/rapport.py         # régénère report.pdf (mettre votre nom dans 
 
 ## Résultats principaux (jeu par défaut)
 
-| Algorithme | Attente moy. | Séjour moy. |
-|---|---|---|
-| FCFS | 11.00 | 16.60 |
-| SJF | 7.80 | 13.40 |
-| Round Robin (q=3) | 14.20 | 19.80 |
-| Priority | 10.20 | 15.80 |
+Jeu par défaut : P1 (durée 8, priorité 3), P2 (4, 1), P3 (9, 4), P4 (5, 2), P5 (2, 5), **tous arrivés à t = 0**.
+
+| Algorithme | Attente moy. | Séjour moy. | Réponse moy. |
+|---|---|---|---|
+| FCFS | 13.40 | 19.00 | 13.40 |
+| SJF | 7.60 | 13.20 | 7.60 |
+| Round Robin (q=3) | 16.00 | 21.60 | 6.00 |
+| Priority | 11.20 | 16.80 | 11.20 |
 
 Chaîne `7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1`, 3 cadres : **FIFO 15, LRU 12, OPT 9 défauts**.
 Chaîne `1 2 3 4 1 2 5 1 2 3 4 5` avec FIFO : 9 défauts avec 3 cadres, **10 avec 4** (anomalie de Belady).

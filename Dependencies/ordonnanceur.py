@@ -273,7 +273,7 @@ def texte_resultat(nom_algo, processus, gantt):
 
 def texte_comparaison(processus, liste_resultats):
     """Tableau comparatif : une ligne par algorithme."""
-    entete = f"{'Algorithme':<28}{'Attente moy.':>14}{'Séjour moy.':>14}{'Réponse moy.':>14}{'Ctx sw.':>9}"
+    entete = f"{'Algorithme':<28}{'Attente moy.':>14}{'Séjour moy.':>14}{'Réponse moy.':>14}"
     lignes = [entete, "-" * len(entete)]
     for nom_algo, gantt in liste_resultats:
         r = calculer_temps(processus, gantt)

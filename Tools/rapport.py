@@ -204,21 +204,22 @@ story += [Paragraph("2. Ordonnanceur de processus", h1),
           C(ordo.texte_resultat(results[2][0], procs, results[2][1])),
           table([["Algorithme", "Attente moy.", "Séjour moy.", "Réponse moy."]] +
                 [[r["nom"], f"{r['attente']:.2f}", f"{r['sejour']:.2f}",
-                  f"{r['reponse']:.2f}", r] for r in S],
-                [5 * cm, 2.4 * cm, 2.4 * cm, 2.6 * cm, 3.6 * cm]),
+                  f"{r['reponse']:.2f}"] for r in S],
+                [5 * cm, 3 * cm, 3 * cm, 3 * cm]),
           Paragraph("Tableau 1 — Comparaison des algorithmes sur le même jeu", cap),
           Paragraph("2.4 Analyse", h2),
           *B([f"<b>SJF</b> donne la meilleure attente moyenne ({S[1]['attente']:.2f}) : favoriser les "
               "travaux courts réduit l'attente cumulée, comme le prévoit la théorie. Mais il exige de connaître la durée des rafales "
               "(en pratique estimée par moyenne exponentielle) et peut affamer les longs processus (P3).",
               f"<b>FCFS</b> ({S[0]['attente']:.2f}) souffre de l'effet convoi : P5, qui ne dure que "
-              "2 unités, attend 20 unités derrière les longs processus.",
+              "2 unités, attend 26 unités derrière les longs processus.",
               f"<b>Round Robin</b> a la pire attente moyenne ({S[2]['attente']:.2f}) mais de loin le meilleur "
               f"temps de réponse ({S[2]['reponse']:.2f}) : chaque processus obtient vite "
-              f"le CPU, ce qui convient aux systèmes interactifs.Un quantum trop petit multiplie ce surcoût ; trop "
+              f"le CPU, ce qui convient aux systèmes interactifs. En contrepartie, chaque fin de quantum provoque un "
+              "changement de contexte : un quantum trop petit multiplie ce surcoût ; trop "
               "grand, RR dégénère en FCFS.",
-              "<b>Priority</b> respecte l'importance des processus : quand P1 libère le CPU à t = 8, P2 "
-              "(priorité 1) passe devant tous les autres. Le processus le moins prioritaire (P5) termine en dernier : sans "
+              "<b>Priority</b> respecte l'importance des processus : comme tous arrivent à t = 0, ils passent "
+              "dans l'ordre des priorités, P2 (priorité 1) en premier, puis P4, P1 et P3. Le processus le moins prioritaire (P5) termine en dernier : sans "
               "vieillissement (augmentation progressive de la priorité), il pourrait subir une famine."]),
           PageBreak()]
 
