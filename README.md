@@ -10,7 +10,7 @@ des listes et des dictionnaires, des noms en français et des commentaires parto
 
 - Python 3.8 ou plus (sur Windows, cocher « Add python.exe to PATH » à l'installation).
 - Le menu n'a besoin de **rien d'autre**.
-- Pour les images et le rapport PDF : `python -m pip install matplotlib reportlab`
+- Pour les images PNG : `python -m pip install matplotlib`
 
 ## Lancement
 
@@ -19,7 +19,6 @@ Ouvrir un terminal dans le dossier du projet (celui qui contient `main.py`) :
 ```bash
 python main.py                  # menu interactif
 python main.py report           # résultats texte + images dans results/
-python Tools/rapport.py         # régénère report.pdf (mettre votre nom dans le fichier avant)
 ```
 
 ## Fichiers
@@ -30,7 +29,7 @@ python Tools/rapport.py         # régénère report.pdf (mettre votre nom dans 
 | `Dependencies/ordonnanceur.py` | FCFS, SJF, Round Robin, Priority ; Gantt en texte ; temps de fin, séjour, attente, réponse. |
 | `Dependencies/memoire.py` | FIFO, LRU, Optimal pas à pas ; tableau du cours ; traduction adresse logique → physique avec table des pages et TLB ; EAT |
 | `Tools/graphiques.py` | Images PNG (Gantt, EAT). Seul fichier qui utilise matplotlib. |
-| `Tools/rapport.py` | Génère `report.pdf` à partir des vrais résultats du programme |
+| `report.pdf` | Rapport final du projet (4 pages) |
 
 ## Conventions
 
