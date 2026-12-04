@@ -61,19 +61,4 @@ def dessiner_gantt(processus, liste_resultats, chemin_image):
     return chemin_image
 
 
-def dessiner_eat(chemin_image):
-    """Courbe de l'EAT en fonction du taux de succès de la TLB."""
-    pourcentages = list(range(0, 101))
-    valeurs = []
-    for p in pourcentages:
-        valeurs.append(memoire.eat(p / 100))
-    figure, ax = plt.subplots(figsize=(6.5, 3))
-    ax.plot(pourcentages, valeurs)
-    ax.set_xlabel("Taux de succès TLB (%)")
-    ax.set_ylabel("EAT (ns)")
-    ax.set_title("EAT = h(20+100) + (1−h)(20+200)", fontsize=10)
-    ax.grid(alpha=0.3)
-    figure.tight_layout()
-    figure.savefig(chemin_image, dpi=150)
-    plt.close(figure)
-    return chemin_image
+
