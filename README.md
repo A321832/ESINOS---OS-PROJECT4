@@ -3,9 +3,6 @@
 Simulation d'un système d'exploitation en Python :
 **ordonnanceur de processus** et **gestionnaire mémoire** (pagination, TLB, remplacement de pages).
 
-Le code est écrit pour être compris par des débutants : seulement des fonctions, des boucles,
-des listes et des dictionnaires, des noms en français et des commentaires partout.
-
 ## Installation
 
 - Python 3.8 ou plus (sur Windows, cocher « Add python.exe to PATH » à l'installation).
@@ -18,7 +15,6 @@ Ouvrir un terminal dans le dossier du projet (celui qui contient `main.py`) :
 
 ```bash
 python main.py                  # menu interactif
-python main.py report           # résultats texte + images dans results/
 ```
 
 ## Fichiers
@@ -27,8 +23,8 @@ python main.py report           # résultats texte + images dans results/
 |---|---|
 | `main.py` | Menu, saisie et génération des résultats. Aucun calcul : il appelle les modules ci-dessous. |
 | `Dependencies/ordonnanceur.py` | FCFS, SJF, Round Robin, Priority ; Gantt en texte ; temps de fin, séjour, attente, réponse. |
-| `Dependencies/memoire.py` | FIFO, LRU, Optimal pas à pas ; tableau du cours ; traduction adresse logique → physique avec table des pages et TLB ; EAT |
-| `Tools/graphiques.py` | Images PNG (Gantt, EAT). Seul fichier qui utilise matplotlib. |
+| `Dependencies/memoire.py` | FIFO, LRU, Optimal pas à pas ; traduction adresse logique → physique avec table des pages et TLB ; EAT |
+| `Tools/graphiques.py` | Images PNG (Gantt). Seul fichier qui utilise matplotlib. |
 | `report.pdf` | Rapport final du projet (4 pages) |
 
 ## Conventions
