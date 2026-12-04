@@ -212,7 +212,8 @@ def traduire_adresses(adresses, taille_page=256, nb_cadres=4, taille_tlb=2,
     for i in range(len(adresses)):
         adresse = adresses[i]
         if adresse < 0 or adresse >= taille_page * nb_pages_virtuelles:
-            raise ValueError(f"Adresse {adresse} hors de l'espace virtuel.")
+            raise ValueError(f"Adresse {adresse} hors de l'espace virtuel "
+                             f"(adresses valides : 0 à {taille_page * nb_pages_virtuelles - 1}).")
         page = adresse // taille_page
         offset = adresse % taille_page
         futur = pages[i + 1:]

@@ -183,8 +183,11 @@ def menu_memoire():
                 cadres = demander_entier("Nombre de cadres physiques", 4, 1)
                 taille_tlb = demander_entier("Taille de la TLB", 2, 1)
                 algo = demander("Remplacement (FIFO/LRU/OPT)", "LRU").upper()
+                nb_pages = demander_entier("Nombre de pages virtuelles", 16, 1)
+                # Espace virtuel = nb_pages x taille_page octets : on montre la limite avant la saisie
+                print(f"  -> adresses logiques valides : de 0 à {nb_pages * taille_page - 1}")
                 adresses = demander_liste("Adresses logiques", memoire.ADRESSES_PAR_DEFAUT)
-                trad = memoire.traduire_adresses(adresses, taille_page, cadres, taille_tlb, algo)
+                trad = memoire.traduire_adresses(adresses, taille_page, cadres, taille_tlb, algo, nb_pages)
                 print("\n" + memoire.texte_traductions(trad))
                 h = memoire.taux_tlb(trad)
                 p = memoire.taux_defauts(trad)
