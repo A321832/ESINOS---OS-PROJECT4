@@ -21,7 +21,7 @@ python main.py                  # menu interactif
 
 | Fichier | Rôle |
 |---|---|
-| `main.py` | Menu, saisie et génération des résultats. Aucun calcul : il appelle les modules ci-dessous. |
+| `main.py` | Menu et saisie. Aucun calcul : il appelle les modules ci-dessous. |
 | `Dependencies/ordonnanceur.py` | FCFS, SJF, Round Robin, Priority ; Gantt en texte ; temps de fin, séjour, attente, réponse. |
 | `Dependencies/memoire.py` | FIFO, LRU, Optimal pas à pas ; traduction adresse logique → physique avec table des pages et TLB ; EAT |
 | `Tools/graphiques.py` | Images PNG (Gantt). Seul fichier qui utilise matplotlib. |

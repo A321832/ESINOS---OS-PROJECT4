@@ -3,7 +3,6 @@ main.py — Menu principal d'esinos
 
 Utilisation :
     python main.py                 menu interactif
-    python main.py report          écrit les résultats dans le dossier results/
 
 Ce fichier ne fait QUE de l'affichage et de la saisie : tous les calculs sont
 dans ordonnanceur.py et memoire.py.
@@ -217,45 +216,6 @@ def menu_memoire():
 
 
 # =============================================================================
-#  Résultats pour le rapport (option 3 / commande report)
-# =============================================================================
-def generer_resultats():
-    os.makedirs(DOSSIER_RESULTATS, exist_ok=True)
-    textes = []
-
-    processus = ordonnanceur.PROCESSUS_PAR_DEFAUT
-    resultats = ordonnanceur.tous_les_algorithmes(processus, 3)
-    for nom_algo, gantt in resultats:
-        textes.append(ordonnanceur.texte_resultat(nom_algo, processus, gantt))
-    textes.append(ordonnanceur.texte_comparaison(processus, resultats))
-
-    refs = memoire.REFERENCES_PAR_DEFAUT
-    for algo in memoire.ALGORITHMES:
-        textes.append(memoire.texte_tableau(refs, 3, algo, memoire.simuler(refs, 3, algo)))
-    trad = memoire.traduire_adresses(memoire.ADRESSES_PAR_DEFAUT)
-    textes.append(memoire.texte_traductions(trad))
-    h = memoire.taux_tlb(trad)
-    textes.append(f"TLB hit = {h:.2%}, EAT = {memoire.eat(h):.1f} ns")
-
-    chemin_texte = os.path.join(DOSSIER_RESULTATS, "resultats.txt")
-    with open(chemin_texte, "w", encoding="utf-8") as f:
-        f.write("\n\n".join(textes) + "\n")
-
-    try:
-        import graphiques
-        graphiques.dessiner_gantt(processus, resultats,
-                                  os.path.join(DOSSIER_RESULTATS, "gantt_comparaison.png"))
-        demo = [resultats[0], resultats[1], resultats[2]]          # FCFS, SJF, RR
-        graphiques.dessiner_gantt(processus, demo,
-                                  os.path.join(DOSSIER_RESULTATS, "gantt_fcfs_sjf_rr.png"))
-        graphiques.dessiner_eat(os.path.join(DOSSIER_RESULTATS, "eat.png"))
-        print("Résultats écrits dans " + DOSSIER_RESULTATS + "/ (resultats.txt + images PNG).")
-    except ImportError:
-        print("Résultats écrits dans " + chemin_texte + " (sans images).")
-        print(MESSAGE_MATPLOTLIB)
-
-
-# =============================================================================
 #  Menu principal
 # =============================================================================
 BANNIERE = r"""
@@ -273,30 +233,19 @@ def menu_principal():
         titre("MENU PRINCIPAL")
         print(" 1. Ordonnanceur de processus")
         print(" 2. Gestionnaire mémoire")
-        print(" 3. Générer les résultats pour le rapport")
         print(" 0. Quitter")
         choix = demander("Choix", "0")
         if choix == "1":
             menu_ordonnanceur()
         elif choix == "2":
             menu_memoire()
-        elif choix == "3":
-            generer_resultats()
         elif choix == "0":
             print("Arrêt du noyau. Au revoir !")
             return
 
 
-def lancer(arguments):
-    """Lit les arguments de la ligne de commande (python main.py report)."""
-    if len(arguments) >= 1 and arguments[0] == "report":
-        generer_resultats()
-    else:
-        menu_principal()
-
-
 if __name__ == "__main__":
     try:
-        lancer(sys.argv[1:])
+        menu_principal()
     except KeyboardInterrupt:
         print("\nInterrompu.")
