@@ -61,33 +61,6 @@ def dessiner_gantt(processus, liste_resultats, chemin_image):
     return chemin_image
 
 
-def dessiner_belady(chemin_image):
-    """Nombre de défauts selon le nombre de cadres (2 chaînes de références)."""
-    figure, axes = plt.subplots(1, 2, figsize=(10, 3.4))
-    graphes = [
-        [memoire.REFERENCES_PAR_DEFAUT, "Chaîne de référence classique (20 réf.)"],
-        [memoire.REFERENCES_BELADY, "Chaîne de Belady 1 2 3 4 1 2 5 1 2 3 4 5"],
-    ]
-    for i in range(2):
-        references, titre = graphes[i]
-        ax = axes[i]
-        courbes = memoire.courbe_defauts(references, 7)
-        marqueurs = {"FIFO": "o", "LRU": "s", "OPT": "D"}
-        for algo in memoire.ALGORITHMES:
-            ax.plot(range(1, 8), courbes[algo], marker=marqueurs[algo], label=algo)
-        ax.set_xlabel("Nombre de cadres")
-        ax.set_ylabel("Défauts de page")
-        ax.set_title(titre, fontsize=10)
-        ax.grid(alpha=0.3)
-        ax.legend()
-    axes[1].annotate("anomalie de Belady\n(FIFO : 3 cadres → 9,\n4 cadres → 10)", xy=(4, 10),
-                     xytext=(4.6, 11.2), arrowprops={"arrowstyle": "->"}, fontsize=8)
-    figure.tight_layout()
-    figure.savefig(chemin_image, dpi=150)
-    plt.close(figure)
-    return chemin_image
-
-
 def dessiner_eat(chemin_image):
     """Courbe de l'EAT en fonction du taux de succès de la TLB."""
     pourcentages = list(range(0, 101))

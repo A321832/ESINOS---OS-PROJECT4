@@ -17,7 +17,6 @@ Contenu du fichier :
 
 # Chaînes de références utilisées pour la démo
 REFERENCES_PAR_DEFAUT = [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1]
-REFERENCES_BELADY = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
 ADRESSES_PAR_DEFAUT = [100, 120, 300, 140, 612, 630, 310, 1030, 1050, 700,
                        2050, 2060, 160, 320, 3000, 3010, 110]
 
@@ -176,18 +175,6 @@ def texte_tableau(references, nb_cadres, algo, etapes):
     lignes.append(f"\n{algo} avec {nb_cadres} cadres : {nb} défauts de page "
                   f"sur {len(references)} références (taux = {taux:.0%})")
     return "\n".join(lignes)
-
-
-def courbe_defauts(references, max_cadres=7):
-    """Nombre de défauts pour 1, 2, ..., max_cadres cadres, pour chaque algorithme.
-    Sert à observer l'anomalie de Belady (FIFO peut faire PLUS de défauts
-    avec PLUS de cadres)."""
-    courbes = {}
-    for algo in ALGORITHMES:
-        courbes[algo] = []
-        for n in range(1, max_cadres + 1):
-            courbes[algo].append(nombre_defauts(simuler(references, n, algo)))
-    return courbes
 
 
 # =============================================================================

@@ -157,10 +157,9 @@ def menu_memoire():
               "   |   cadres : " + str(nb_cadres))
         print("\n 1. FIFO pas à pas   2. LRU pas à pas   3. Optimal pas à pas")
         print(" 4. Comparer FIFO / LRU / OPT")
-        print(" 5. Courbe défauts = f(nb cadres) (anomalie de Belady)")
-        print(" 6. Traduction d'adresses logique -> physique (TLB + table des pages)")
-        print(" 7. Calculateur d'EAT")
-        print(" 8. Changer la chaîne / le nombre de cadres   0. Retour")
+        print(" 5. Traduction d'adresses logique -> physique (TLB + table des pages)")
+        print(" 6. Calculateur d'EAT")
+        print(" 7. Changer la chaîne / le nombre de cadres   0. Retour")
         choix = demander("Choix", "0")
 
         try:
@@ -180,23 +179,6 @@ def menu_memoire():
                     resume.append(algo + " = " + str(memoire.nombre_defauts(etapes)) + " défauts")
                 print("\nRésumé : " + " | ".join(resume))
             elif choix == "5":
-                chaine = demander_liste("Chaîne", memoire.REFERENCES_BELADY)
-                courbes = memoire.courbe_defauts(chaine, 7)
-                ligne = f"\n{'Cadres':<8}"
-                for n in range(1, 8):
-                    ligne = ligne + f"{n:>5}"
-                print(ligne)
-                for algo in memoire.ALGORITHMES:
-                    ligne = f"{algo:<8}"
-                    for valeur in courbes[algo]:
-                        ligne = ligne + f"{valeur:>5}"
-                    print(ligne)
-                fifo = courbes["FIFO"]
-                for i in range(1, len(fifo)):
-                    if fifo[i] > fifo[i - 1]:
-                        print(f"=> Anomalie de Belady : FIFO fait plus de défauts avec {i + 1} cadres "
-                              f"({fifo[i]}) qu'avec {i} cadres ({fifo[i - 1]}) !")
-            elif choix == "6":
                 taille_page = demander_entier("Taille de page (puissance de 2)", 256, 1)
                 cadres = demander_entier("Nombre de cadres physiques", 4, 1)
                 taille_tlb = demander_entier("Taille de la TLB", 2, 1)
@@ -209,7 +191,7 @@ def menu_memoire():
                 print(f"\nTaux de succès TLB = {h:.2%}  |  taux de défauts de page = {p:.2%}")
                 print(f"EAT (TLB 20 ns, mémoire 100 ns) = {memoire.eat(h):.1f} ns")
                 print(f"EAT avec défauts (8 ms/défaut)  = {memoire.eat_avec_defauts(h, p):,.0f} ns")
-            elif choix == "7":
+            elif choix == "6":
                 h = float(demander("Taux de succès TLB (0..1)", "0.8"))
                 t = float(demander("Temps d'accès TLB (ns)", "20"))
                 m = float(demander("Temps d'accès mémoire (ns)", "100"))
@@ -219,7 +201,7 @@ def menu_memoire():
                     d = float(demander("Temps de traitement d'un défaut (ns)", "8000000"))
                     print(f"EAT avec défauts = (1-p)xEAT + p x {d:.0f} = "
                           f"{memoire.eat_avec_defauts(h, p, t, m, d):,.1f} ns")
-            elif choix == "8":
+            elif choix == "7":
                 references = demander_liste("Nouvelle chaîne de références", references)
                 nb_cadres = demander_entier("Nombre de cadres", nb_cadres, 1)
         except ValueError as erreur:            # ex. : on a tapé "abc" au lieu d'un nombre
@@ -243,7 +225,6 @@ def generer_resultats():
     refs = memoire.REFERENCES_PAR_DEFAUT
     for algo in memoire.ALGORITHMES:
         textes.append(memoire.texte_tableau(refs, 3, algo, memoire.simuler(refs, 3, algo)))
-    textes.append("Courbe Belady : " + str(memoire.courbe_defauts(memoire.REFERENCES_BELADY, 7)))
     trad = memoire.traduire_adresses(memoire.ADRESSES_PAR_DEFAUT)
     textes.append(memoire.texte_traductions(trad))
     h = memoire.taux_tlb(trad)
@@ -260,7 +241,6 @@ def generer_resultats():
         demo = [resultats[0], resultats[1], resultats[2]]          # FCFS, SJF, RR
         graphiques.dessiner_gantt(processus, demo,
                                   os.path.join(DOSSIER_RESULTATS, "gantt_fcfs_sjf_rr.png"))
-        graphiques.dessiner_belady(os.path.join(DOSSIER_RESULTATS, "belady.png"))
         graphiques.dessiner_eat(os.path.join(DOSSIER_RESULTATS, "eat.png"))
         print("Résultats écrits dans " + DOSSIER_RESULTATS + "/ (resultats.txt + images PNG).")
     except ImportError:

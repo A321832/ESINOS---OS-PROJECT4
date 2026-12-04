@@ -9,7 +9,7 @@ des listes et des dictionnaires, des noms en français et des commentaires parto
 ## Installation
 
 - Python 3.8 ou plus (sur Windows, cocher « Add python.exe to PATH » à l'installation).
-- Le menu et les tests n'ont besoin de **rien d'autre**.
+- Le menu n'a besoin de **rien d'autre**.
 - Pour les images et le rapport PDF : `python -m pip install matplotlib reportlab`
 
 ## Lancement
@@ -19,7 +19,6 @@ Ouvrir un terminal dans le dossier du projet (celui qui contient `main.py`) :
 ```bash
 python main.py                  # menu interactif
 python main.py report           # résultats texte + images dans results/
-python tests/test_esinos.py     # 11 tests
 python Tools/rapport.py         # régénère report.pdf (mettre votre nom dans le fichier avant)
 ```
 
@@ -29,9 +28,8 @@ python Tools/rapport.py         # régénère report.pdf (mettre votre nom dans 
 |---|---|
 | `main.py` | Menu, saisie et génération des résultats. Aucun calcul : il appelle les modules ci-dessous. |
 | `Dependencies/ordonnanceur.py` | FCFS, SJF, Round Robin, Priority ; Gantt en texte ; temps de fin, séjour, attente, réponse. |
-| `Dependencies/memoire.py` | FIFO, LRU, Optimal pas à pas ; tableau du cours ; anomalie de Belady ; traduction adresse logique → physique avec table des pages et TLB ; EAT |
-| `Tools/graphiques.py` | Images PNG (Gantt, Belady, EAT). Seul fichier qui utilise matplotlib. |
-| `tests/test_esinos.py` | 11 tests sur les exemples du cours |
+| `Dependencies/memoire.py` | FIFO, LRU, Optimal pas à pas ; tableau du cours ; traduction adresse logique → physique avec table des pages et TLB ; EAT |
+| `Tools/graphiques.py` | Images PNG (Gantt, EAT). Seul fichier qui utilise matplotlib. |
 | `Tools/rapport.py` | Génère `report.pdf` à partir des vrais résultats du programme |
 
 ## Conventions
@@ -54,4 +52,3 @@ Jeu par défaut : P1 (durée 8, priorité 3), P2 (4, 1), P3 (9, 4), P4 (5, 2), P
 | Priority | 11.20 | 16.80 | 11.20 |
 
 Chaîne `7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1`, 3 cadres : **FIFO 15, LRU 12, OPT 9 défauts**.
-Chaîne `1 2 3 4 1 2 5 1 2 3 4 5` avec FIFO : 9 défauts avec 3 cadres, **10 avec 4** (anomalie de Belady).

@@ -104,7 +104,6 @@ def img(path, width_cm):
 procs = ordo.PROCESSUS_PAR_DEFAUT
 results = ordo.tous_les_algorithmes(procs, 3)          # [[nom, gantt], ...]
 graphiques.dessiner_gantt(procs, results, f"{FIG}/gantt_comparaison.png")
-graphiques.dessiner_belady(f"{FIG}/belady.png")
 graphiques.dessiner_eat(f"{FIG}/eat.png")
 
 
@@ -157,10 +156,9 @@ story += [Paragraph("1. Introduction et objectifs", h1),
             "├── Dependencies/\n"
             "│   ├── ordonnanceur.py      FCFS, SJF, RR, Priority ; Gantt texte ; calcul des temps\n"
             "│   └── memoire.py           GestionnaireCadres (FIFO/LRU/OPT), simuler(), traduction + TLB, eat()\n"
-            "├── Tools/\n"
-            "│   ├── graphiques.py        images PNG (seul fichier qui utilise matplotlib)\n"
-            "│   └── rapport.py           génération de ce rapport à partir des résultats réels\n"
-            "└── tests/test_esinos.py     11 tests (valeurs de référence du cours)"),
+            "└── Tools/\n"
+            "    ├── graphiques.py        images PNG (seul fichier qui utilise matplotlib)\n"
+            "    └── rapport.py           génération de ce rapport à partir des résultats réels"),
           P("Le code a été écrit pour être lu par des débutants : uniquement des fonctions, des boucles, "
             "des listes et des dictionnaires (un processus est un dictionnaire, un diagramme de Gantt une "
             "liste de segments <font name='DVM'>[nom, début, fin]</font>), des noms en français et des "
@@ -238,7 +236,7 @@ story += [Paragraph("3. Gestionnaire mémoire", h1),
             "mémoire physique."),
           Paragraph("3.2 Politiques de remplacement", h2),
           *B(["<b>FIFO</b> : évince la page chargée depuis le plus longtemps (file). Simple mais aveugle à "
-              "l'utilisation ; sujette à l'anomalie de Belady.",
+              "l'utilisation.",
               "<b>LRU</b> : évince la page utilisée le moins récemment (date du dernier accès). Bonne "
               "approximation de l'optimal grâce à la localité ; coûteuse en matériel réel.",
               "<b>Optimal (OPT)</b> : évince la page dont la prochaine utilisation est la plus lointaine. "
@@ -264,11 +262,6 @@ story += [Paragraph("3. Gestionnaire mémoire", h1),
             f"localité temporelle : les pages 0, 2 et 3, très réutilisées, restent en mémoire. FIFO "
             f"({defauts['FIFO']}) évince par exemple la page 0 à t=6 alors qu'elle est redemandée "
             "immédiatement après."),
-          img(f"{FIG}/belady.png", 16.5),
-          Paragraph("Figure 3 — Défauts de page en fonction du nombre de cadres", cap),
-          P("À droite, l'<b>anomalie de Belady</b> : avec FIFO, passer de 3 à 4 cadres fait passer de 9 à 10 "
-            "défauts. LRU et OPT sont des algorithmes « à pile » (l'ensemble des pages résidentes avec n "
-            "cadres est inclus dans celui avec n+1) : ils ne présentent jamais cette anomalie."),
           PageBreak(),
           Paragraph("3.5 TLB et temps d'accès effectif (EAT)", h2),
           P("Consulter la table des pages en mémoire double le coût de chaque accès. La <b>TLB</b> "
@@ -287,39 +280,23 @@ story += [Paragraph("3. Gestionnaire mémoire", h1),
             "Avec défauts de page :  EAT' = (1 − p) × EAT + p × t_défaut  (t_défaut ≈ 8 ms)\n"
             f"p = 0,1 % et h = 98 % → EAT' = {mem.eat_avec_defauts(0.98, 0.001):,.0f} ns".replace(",", " ")),
           img(f"{FIG}/eat.png", 11),
-          Paragraph("Figure 4 — EAT en fonction du taux de succès TLB", cap),
+          Paragraph("Figure 2 — EAT en fonction du taux de succès TLB", cap),
           P("Un défaut de page coûte environ 80 000 fois un accès mémoire : même un taux de 0,1 % "
             "multiplie l'EAT par plus de 60. D'où l'importance d'une bonne politique de remplacement "
             "et de la localité des programmes."),
           PageBreak()]
 
-# 5. Tests + conclusion
-story += [Paragraph("4. Validation", h1),
-          P("Le fichier <font name='DVM'>tests/test_esinos.py</font> (11 tests, "
-            "<font name='DVM'>python tests/test_esinos.py</font>) vérifie les résultats sur les "
-            "exemples classiques du cours :"),
-          table([["Test", "Attendu", "Obtenu"],
-                 ["FCFS 24/3/3 (effet convoi)", "attente moy. 17", "17 ✓"],
-                 ["SJF 6/8/7/3", "attente moy. 7", "7 ✓"],
-                 ["RR q=4 sur 24/3/3", "attente moy. 5,67", "5,67 ✓"],
-                 ["Priority 10/1/2/1/5", "attente moy. 8,2", "8,2 ✓"],
-                 ["FIFO / LRU / OPT, 3 cadres", "15 / 12 / 9 défauts", "15 / 12 / 9 ✓"],
-                 ["Belady FIFO 3 vs 4 cadres", "9 puis 10 défauts", "9 / 10 ✓"],
-                 ["EAT h=0,8 et h=0,98", "140 ns / 122 ns", "140 / 122 ✓"]],
-                [8 * cm, 4 * cm, 3.5 * cm]),
-          P("Des invariants sont aussi testés pour tous les algorithmes : le CPU est occupé exactement "
-            "Σ burst unités de temps et aucun temps d'attente n'est négatif ; OPT n'est jamais battu par "
-            "FIFO ou LRU."),
-          Paragraph("5. Limites et améliorations possibles", h1),
+# 4. Limites + conclusion
+story += [Paragraph("4. Limites et améliorations possibles", h1),
           *B(["Ordonnanceur : pas de coût de changement de contexte ni de rafales d'E/S ; ajouter le "
               "vieillissement et les files multiniveaux (MLFQ).",
               "Mémoire : une seule table des pages (un processus) ; ajouter l'algorithme de l'horloge "
               "(seconde chance), plusieurs processus et le modèle de l'ensemble de travail."]),
-          Paragraph("6. Conclusion", h1),
+          Paragraph("5. Conclusion", h1),
           P("<font name='DVM'>esinos</font> rend concrets les mécanismes fondamentaux d'un noyau. Les "
             "expériences confirment la théorie : SJF minimise l'attente quand RR optimise la réactivité ; "
-            "LRU approche l'algorithme optimal grâce à la localité, tandis que FIFO peut se dégrader en ajoutant "
-            "de la mémoire (Belady) ; la TLB rend la pagination presque gratuite, alors qu'un défaut de page est "
+            "LRU approche l'algorithme optimal grâce à la localité, alors que FIFO ignore l'utilisation des "
+            "pages ; la TLB rend la pagination presque gratuite, alors qu'un défaut de page est "
             "extrêmement coûteux."),
           ]
 
