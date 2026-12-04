@@ -186,7 +186,11 @@ def menu_memoire():
                 nb_pages = demander_entier("Nombre de pages virtuelles", 16, 1)
                 # Espace virtuel = nb_pages x taille_page octets : on montre la limite avant la saisie
                 print(f"  -> adresses logiques valides : de 0 à {nb_pages * taille_page - 1}")
-                adresses = demander_liste("Adresses logiques", memoire.ADRESSES_PAR_DEFAUT)
+                espace = nb_pages * taille_page
+                defaut = memoire.ADRESSES_PAR_DEFAUT              # prévue pour 16 pages de 256 octets (0 à 4095)
+                if max(defaut) >= espace:                         # elle ne rentre pas : on la ramène à l'échelle
+                    defaut = [a * espace // 4096 for a in defaut]
+                adresses = demander_liste("Adresses logiques", defaut)
                 trad = memoire.traduire_adresses(adresses, taille_page, cadres, taille_tlb, algo, nb_pages)
                 print("\n" + memoire.texte_traductions(trad))
                 h = memoire.taux_tlb(trad)
