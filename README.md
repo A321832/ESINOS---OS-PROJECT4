@@ -2,28 +2,28 @@
 
 <a href="https://github.com/aymanespooky">
   <img src="https://github.com/aymanespooky.png" width="80px;" alt="aymanespooky"/>
-</a>
+  </a>
 SOURRAKH Aymane
 
-
+------------------------------------------------------------------------------
 
 <a href="https://github.com/A321832">
   <img src="https://github.com/A321832.png" width="80px;" alt="A321832"/>
   </a>
   AROUSSI Ahmed
 
-  
+  ------------------------------------------------------------------------------
 
 <a href="https://github.com/bendaniayman-spec">
   <img src="https://github.com/bendaniayman-spec.png" width="80px;" alt="bendaniayman-spec"/>
   </a>
   BENDANI Aymane
 
-  
+  ------------------------------------------------------------------------------
 
-  <a href="https://github.com/taher12334">
+<a href="https://github.com/taher12334">
   <img src="https://github.com/taher12334.png" width="80px;" alt="taher12334"/>
-</a>
+  </a>
 LYAZGHI Taher
 
 
