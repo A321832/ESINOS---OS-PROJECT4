@@ -1,0 +1,6 @@
+{
+    "python.analysis.extraPaths": [
+        "./code/Dependencies",
+        "./code/Tools"
+    ]
+}
