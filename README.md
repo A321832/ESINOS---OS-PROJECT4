@@ -1,5 +1,3 @@
-test bendada
-
 ## Contributors
 
 <a href="https://github.com/aymanespooky">
